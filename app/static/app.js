@@ -290,7 +290,7 @@ function addMultiUpload(form) {
     }
     e.preventDefault();
     if (files.length > 10) {
-      show(["Choose 10 files or fewer."]);
+      show("Choose 10 files or fewer.");
       return;
     }
     summary?.remove();
@@ -311,6 +311,7 @@ function addMultiUpload(form) {
       try {
         const r = await fetch(form.action || location.href, { method: "POST", body, redirect: "manual" });
         // in: the server redirects to the new file, its flash waits in the session
+        // shortcut: an expired session's redirect to the login page also counts as in, so a mixed run's summary can be wrong; a server marker for fetch would close it
         if (r.type === "opaqueredirect") {
           done.push(file.name);
           continue;
