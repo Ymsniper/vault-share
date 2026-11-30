@@ -49,6 +49,7 @@ function addRemoveFileButton(input) {
 
   const render = () => {
     button.hidden = input.files.length === 0;
+    button.textContent = input.files.length > 1 ? "Remove files" : "Remove file";
   };
   button.addEventListener("click", () => {
     input.value = "";
@@ -247,6 +248,110 @@ document.addEventListener("submit", (e) => {
     form.requestSubmit(submitter);
   });
 });
+
+// Several files at once: each goes as its own ordinary upload, one after the
+// other, never in parallel (the server checks few passwords at a time).
+// Without this script the field takes one file, as the server expects.
+function addMultiUpload(form) {
+  const input = form.querySelector('input[type="file"]');
+  const button = form.querySelector('button[type="submit"]');
+  input.multiple = true;
+  const status = document.createElement("p");
+  status.className = "vs-note mt-3 mb-0";
+  status.setAttribute("aria-live", "polite");
+  status.hidden = true;
+  button.after(status);
+  let summary;
+
+  // a message in the flash look, above the form: a line, a list, a line
+  const show = (first, items = [], last = "") => {
+    summary?.remove();
+    const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+    const body = document.createElement("div");
+    body.append(make("p", first));
+    if (items.length) {
+      body.append(document.createElement("ul"));
+      body.lastChild.append(...items.map((item) => make("li", item)));
+    }
+    if (last) {
+      body.append(make("p", last));
+    }
+    summary = document.createElement("div");
+    summary.className = "vs-flash";
+    summary.setAttribute("role", "status");
+    summary.append(body);
+    form.before(summary);
+  };
+
+  form.addEventListener("submit", async (e) => {
+    const files = [...input.files];
+    if (files.length < 2) {
+      return;
+    }
+    e.preventDefault();
+    if (files.length > 10) {
+      show(["Choose 10 files or fewer."]);
+      return;
+    }
+    summary?.remove();
+    button.disabled = true;
+    status.hidden = false;
+    document.documentElement.classList.add("vs-loading");
+
+    const done = [];
+    const refused = [];
+    let next = 0;
+    while (next < files.length) {
+      const file = files[next++];
+      status.textContent = `Uploading ${next} of ${files.length}: ${file.name}`;
+      const body = new FormData(form);
+      body.set("file", file);
+      let reason;
+      let fatal = false;
+      try {
+        const r = await fetch(form.action || location.href, { method: "POST", body, redirect: "manual" });
+        // in: the server redirects to the new file, its flash waits in the session
+        if (r.type === "opaqueredirect") {
+          done.push(file.name);
+          continue;
+        }
+        fatal = r.status === 429;
+        // a refused upload's page also shows the earlier "Uploaded" flashes: skip those
+        const page = new DOMParser().parseFromString(await r.text(), "text/html");
+        const said = page.querySelector(".vs-flash:not(.vs-flash-ok), .vs-lede");
+        reason = said?.textContent.trim() || `the server answered ${r.status}`;
+      } catch {
+        reason = "the connection failed";
+        fatal = true;
+      }
+      refused.push(`${file.name}: ${reason}`);
+      // until one file is in, the password is not known to be right, and a
+      // wrong one must go only once, as with a single upload
+      if (fatal || done.length === 0) {
+        break;
+      }
+    }
+
+    if (refused.length === 0) {
+      location.assign(form.dataset.done);
+      return;
+    }
+    const notSent = files.slice(next).map((f) => f.name);
+    show(
+      done.length ? `Uploaded ${done.length} of ${files.length}: ${done.join(", ")}.` : "Nothing was uploaded.",
+      refused,
+      notSent.length ? `Not sent: ${notSent.join(", ")}.` : "",
+    );
+    status.hidden = true;
+    button.disabled = false;
+    form.querySelector('input[type="password"]').value = "";
+    document.documentElement.classList.remove("vs-loading");
+  });
+}
+
+for (const form of document.querySelectorAll("form[data-done]")) {
+  addMultiUpload(form);
+}
 
 // While the next page loads, a line grows under the menu (vault.css). A
 // download stays on this page, so its form and link are marked

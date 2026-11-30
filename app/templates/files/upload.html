@@ -10,12 +10,12 @@
 
 <div class="row g-4">
   <div class="col-lg-7">
-    <form method="post" enctype="multipart/form-data" class="vs-panel">
+    <form method="post" enctype="multipart/form-data" class="vs-panel" data-done="{{ url_for('files.index') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="mb-3">
-        <label for="file" class="form-label">File</label>
+        <label for="file" class="form-label">Files</label>
         <input type="file" name="file" id="file" class="form-control vs-drop" accept="{{ accept }}" required>
-        <div class="form-text">Documents, images, audio, video and text are checked; archives are accepted, marked Not checked. Up to {{ limit_mb }} MB.</div>
+        <div class="form-text">Up to 10 files at a time, each checked, signed and sealed on its own. Documents, images, audio, video and text are checked; archives are accepted, marked Not checked. Up to {{ limit_mb }} MB. With several files, that limit is per file, and each gets the description.</div>
       </div>
       <div class="mb-3">
         <label for="description" class="form-label">Description</label>
