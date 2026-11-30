@@ -80,6 +80,17 @@ commands that check the file without the app. They check the certificate
 as it was at the upload time, and name your copy FILE rather than using
 the file's name, which could hold shell syntax.
 
+Up to 10 files can be chosen at once. The page sends them one after the
+other, each as an upload of its own, so each is checked, signed and sealed
+on its own and counts as one password check. Until one file is in, the
+first refusal stops the rest, so a wrong password is sent only once.
+
+New passwords are typed twice, at registration, on the Password page and
+on the Duress page, and the server refuses two that differ. Deleting a
+file, removing it from your list, revoking a share, removing the duress
+password and cancelling an invite code ask first in a dialog; without
+JavaScript, the password each one asks for still guards it.
+
 Every upload is checked before it is stored: its extension must be on the
 list, its content must really be that type (`filetype` reads the first
 bytes, so a program renamed `.pdf` is refused; text must be UTF-8, and JSON
