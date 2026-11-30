@@ -60,7 +60,7 @@
       <p class="vs-note">Never let your browser save the duress password, here or after a login: it could later fill it in for you by mistake.</p>
     </section>
 
-    <form method="post" action="{{ url_for('settings.remove_duress') }}" class="vs-panel vs-panel-danger">
+    <form method="post" action="{{ url_for('settings.remove_duress') }}" class="vs-panel vs-panel-danger" data-confirm="Remove your duress password?">
       <h2 class="vs-panel-title">Remove it</h2>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="mb-3">

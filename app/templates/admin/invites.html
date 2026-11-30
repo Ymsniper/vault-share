@@ -66,7 +66,7 @@
               <td class="vs-mono" data-prefix="by">{% if i['used_by'] %}{% for name in i['used_by'].split(', ') %}{{ name|handle }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}</td>
               <td>
                 {% if s == 'open' %}
-                <form method="post" action="{{ url_for('admin.cancel_code', invite_id=i['id']) }}">
+                <form method="post" action="{{ url_for('admin.cancel_code', invite_id=i['id']) }}" data-confirm="Cancel invite {{ i['id'] }}?">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button type="submit" class="btn btn-sm btn-outline-secondary">Cancel</button>
                 </form>

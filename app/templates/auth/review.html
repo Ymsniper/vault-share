@@ -77,7 +77,7 @@
       {{ password("planted") }}
       <button type="submit" class="btn btn-primary w-100">Leave them, labelled for you only</button>
       <p class="vs-note vs-quiet">Quiet: a mark on your own lists only; the duress vault sees no change.</p>
-      <button type="submit" formaction="{{ url_for('settings.review_action', action='delete') }}" class="btn btn-outline-danger w-100">Delete</button>
+      <button type="submit" formaction="{{ url_for('settings.review_action', action='delete') }}" class="btn btn-outline-danger w-100" data-confirm="Delete the chosen files for good? The duress vault will see them disappear.">Delete</button>
       <p class="vs-note vs-loud mb-0">Gone for good: the duress vault will see them disappear.</p>
     </form>
   </div>

@@ -107,7 +107,7 @@
     <section class="vs-panel">
       <h2 class="vs-panel-title">Remove from my list</h2>
       <p class="vs-note">Takes this file off your list and deletes your copy of its key. {{ f['owner']|handle }} is not told; sharing it with you again brings it back.</p>
-      <form method="post" action="{{ url_for('files.dismiss', id=f['id']) }}">
+      <form method="post" action="{{ url_for('files.dismiss', id=f['id']) }}" data-confirm="Remove {{ f['filename'] }} from your list?">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="text" autocomplete="username" value="{{ g.user['username'] }}" hidden>
         <div class="mb-3">
@@ -131,7 +131,7 @@
         </li>
         {% endfor %}
       </ul>
-      <form method="post" action="{{ url_for('files.revoke', id=f['id']) }}" class="vs-revoke">
+      <form method="post" action="{{ url_for('files.revoke', id=f['id']) }}" class="vs-revoke" data-confirm="Revoke this share of {{ f['filename'] }}?">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="text" autocomplete="username" value="{{ g.user['username'] }}" hidden>
         <div class="mb-3">
@@ -176,7 +176,7 @@
     <section class="vs-panel vs-panel-danger">
       <h2 class="vs-panel-title">Delete</h2>
       <p class="vs-note">Removes the file, every copy of its key and every share. This cannot be undone.</p>
-      <form method="post" action="{{ url_for('files.delete', id=f['id']) }}">
+      <form method="post" action="{{ url_for('files.delete', id=f['id']) }}" data-confirm="Delete {{ f['filename'] }}? This cannot be undone.">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="text" autocomplete="username" value="{{ g.user['username'] }}" hidden>
         <div class="mb-3">

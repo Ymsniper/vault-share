@@ -199,6 +199,55 @@ for (const el of document.querySelectorAll("code")) {
   }
 }
 
+// Actions that destroy something ask first: data-confirm on the form, or on
+// the button when the form has other actions. Registered before the loading
+// line's listener, so the line waits for the answer.
+let dialog;
+let confirmed = false;
+
+function confirmDialog(question, submitter, onYes) {
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.className = "vs-dialog";
+    dialog.setAttribute("aria-labelledby", "vs-dialog-question");
+    dialog.innerHTML =
+      '<p id="vs-dialog-question"></p><div class="vs-dialog-actions">' +
+      '<button type="button" class="btn btn-primary">Keep it</button><button type="button"></button></div>';
+    document.body.append(dialog);
+  }
+  const [keep, yes] = dialog.querySelectorAll("button");
+  dialog.querySelector("p").textContent = question;
+  yes.textContent = submitter.textContent.trim();
+  yes.className = submitter.classList.contains("btn-outline-danger")
+    ? "btn btn-outline-danger"
+    : "btn btn-outline-secondary";
+  let answer = false;
+  keep.onclick = () => dialog.close();
+  yes.onclick = () => {
+    answer = true;
+    dialog.close();
+  };
+  // Esc closes it too, through the same event
+  dialog.onclose = () => (answer ? onYes() : submitter.focus());
+  dialog.showModal();
+  keep.focus();
+}
+
+document.addEventListener("submit", (e) => {
+  const form = e.target;
+  const submitter = e.submitter ?? form.querySelector('[type="submit"]');
+  const question = submitter?.dataset.confirm ?? form.dataset.confirm;
+  if (!question || confirmed) {
+    confirmed = false;
+    return;
+  }
+  e.preventDefault();
+  confirmDialog(question, submitter, () => {
+    confirmed = true;
+    form.requestSubmit(submitter);
+  });
+});
+
 // While the next page loads, a line grows under the menu (vault.css). A
 // download stays on this page, so its form and link are marked
 // data-download and left out.

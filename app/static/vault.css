@@ -2096,6 +2096,59 @@ code {
   }
 }
 
+/* ---- the question before an action that destroys something (app.js) */
+
+.vs-dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  max-width: none;
+  padding: 1.6rem 1.6rem 1.4rem;
+  border: 1px solid var(--vs-edge);
+  border-top: 3px solid var(--vs-hi);
+  background: var(--vs-panel);
+  color: var(--vs-hi);
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.16s ease-out, transform 0.16s var(--vs-ease);
+}
+
+@starting-style {
+  .vs-dialog[open] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.vs-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.vs-dialog p {
+  margin: 0 0 1.4rem;
+  overflow-wrap: anywhere;
+}
+
+.vs-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (max-width: 560px) {
+  .vs-dialog-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* the multi-file upload's summary: what got in, what did not and why */
+.vs-flash ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.vs-flash p {
+  margin: 0;
+}
+
 /* ---- print: with recovery codes on the page, the sheet holds the codes
    only, black on white (backgrounds are often not printed, so the cells are
    drawn with borders) */
