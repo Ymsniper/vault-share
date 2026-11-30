@@ -122,3 +122,21 @@ def test_a_duress_admin_has_the_same_header_and_footer(app, alice):
     forced, _ = log_in(app, alice, DURESS)
     for url in ("/", "/admin/log", "/admin/invites", "/upload", "/auth/totp"):
         assert frame(forced.get(url).data) == frame(alice.get(url).data), url
+
+
+# every action that deletes or takes something away asks first (app.js reads
+# data-confirm); without JavaScript its password field still guards it
+ASKS_FIRST = {
+    "files/detail.html": ["'files.delete'", "'files.dismiss'", "'files.revoke'"],
+    "auth/review.html": ["'settings.review_action', action='delete'"],
+    "auth/duress.html": ["'settings.remove_duress'"],
+    "admin/invites.html": ["'admin.cancel_code'"],
+}
+
+
+def test_deleting_asks_first(app):
+    for template, endpoints in ASKS_FIRST.items():
+        source = app.jinja_loader.get_source(app.jinja_env, template)[0]
+        for endpoint in endpoints:
+            tags = re.findall(r"<[^<>]*url_for\(" + re.escape(endpoint) + r"[^<>]*>", source)
+            assert tags and all("data-confirm=" in tag for tag in tags), (template, endpoint)

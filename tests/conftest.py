@@ -135,7 +135,7 @@ def register(client, name="alice", password=PASSWORD):
     assert r.headers.get("Location") == "/auth/register/password", r.data
     with client.session_transaction() as s:
         handle = s["new_handle"]
-    r = client.post("/auth/register/password", data={"password": password})
+    r = client.post("/auth/register/password", data={"password": password, "again": password})
     assert r.headers.get("Location") == "/auth/login", r.data
     return handle
 

@@ -1,7 +1,7 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileField, FileRequired
 from wtforms import BooleanField, PasswordField, RadioField, StringField, TextAreaField
-from wtforms.validators import AnyOf, DataRequired, Length, Regexp, ValidationError
+from wtforms.validators import AnyOf, DataRequired, EqualTo, Length, Regexp, ValidationError
 
 from security.passwords import password_problem
 
@@ -25,6 +25,10 @@ class NewPasswordForm(FlaskForm):
     password = PasswordField(
         validators=[Length(12, 128, message="Password must be 12 to 128 characters long.")]
     )
+    # typed twice, so a typo cannot lock the user out of a new account
+    again = PasswordField(
+        validators=[EqualTo("password", message="The two passwords do not match.")]
+    )
 
     def __init__(self, chosen_name, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -42,6 +46,9 @@ class ChangePasswordForm(FlaskForm):
     password = PasswordField(validators=[DataRequired("Type your password.")])
     new_password = PasswordField(
         validators=[Length(12, 128, message="Password must be 12 to 128 characters long.")]
+    )
+    again = PasswordField(
+        validators=[EqualTo("new_password", message="The two passwords do not match.")]
     )
 
     def __init__(self, chosen_name, *args, **kwargs):
@@ -73,6 +80,11 @@ class DuressForm(FlaskForm):
     duress_password = PasswordField(
         validators=[
             Length(12, 128, message="The duress password must be 12 to 128 characters long.")
+        ]
+    )
+    again = PasswordField(
+        validators=[
+            EqualTo("duress_password", message="The two duress passwords do not match.")
         ]
     )
     mode = RadioField(choices=["cover", "wipe"], default="cover")

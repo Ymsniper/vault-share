@@ -16,6 +16,7 @@ def set_duress(client, mode="cover", password=None, duress=DURESS):
     data = {
         "password": password or getattr(client, "password", PASSWORD),
         "duress_password": duress,
+        "again": duress,
         "mode": mode,
     }
     if mode == "wipe":
@@ -62,7 +63,7 @@ def test_a_removed_duress_password_opens_nothing(app, alice):
 def test_wipe_needs_confirmation(alice):
     r = alice.post(
         "/auth/duress",
-        data={"password": PASSWORD, "duress_password": DURESS, "mode": "wipe"},
+        data={"password": PASSWORD, "duress_password": DURESS, "again": DURESS, "mode": "wipe"},
         follow_redirects=True,
     )
     assert b"Tick the box to confirm the wipe" in r.data
@@ -70,12 +71,27 @@ def test_wipe_needs_confirmation(alice):
 
 def test_duress_password_rules(alice):
     def attempt(password, duress):
-        data = {"password": password, "duress_password": duress, "mode": "cover"}
+        data = {"password": password, "duress_password": duress, "again": duress, "mode": "cover"}
         return alice.post("/auth/duress", data=data, follow_redirects=True).data
 
     assert b"Wrong password." in attempt("not my password", DURESS)
     assert b"must be different from your password" in attempt(PASSWORD, PASSWORD)
     assert b"too easy to guess" in attempt(PASSWORD, "Password1234")
+
+
+def test_the_duress_password_is_typed_twice(app, alice):
+    def saved():
+        with app.app_context():
+            db = get_db()
+            return ([tuple(r) for r in db.execute("SELECT * FROM credentials ORDER BY id")],
+                    db.execute("SELECT duress_policy FROM users").fetchall()[0][0])
+
+    before = saved()
+    data = {"password": PASSWORD, "duress_password": DURESS, "again": DURESS + "!",
+            "mode": "cover"}
+    r = alice.post("/auth/duress", data=data, follow_redirects=True)
+    assert b"The two duress passwords do not match." in r.data
+    assert saved() == before
 
 
 def test_the_page_never_says_whether_one_is_set(alice, bob):

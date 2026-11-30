@@ -23,6 +23,7 @@ from security.passwords import derive_master
 from security.integrity import record_mac
 from security.pki import load_certificate
 
+from .conftest import invite_code
 from .samples import CHECKED, ELF, EXE, zipped
 
 PASSWORD = "contract-2026"
@@ -677,8 +678,18 @@ def test_pages_load_the_form_helpers(alice):
 
 def test_duress_field_is_not_a_password_field(alice):
     page = alice.get("/auth/duress").data
-    field = re.search(rb'<input[^>]*name="duress_password"[^>]*>', page).group(0)
-    assert b'type="text"' in field and b"masked" in field and b'autocomplete="off"' in field
+    # nor its second box, which a password manager must not save either
+    for name in (b"duress_password", b"again"):
+        field = re.search(rb'<input[^>]*name="' + name + rb'"[^>]*>', page).group(0)
+        assert b'type="text"' in field and b"masked" in field and b'autocomplete="off"' in field
+
+
+def test_new_passwords_have_a_second_box(client, alice):
+    client.post("/auth/register", data={"code": invite_code(client.application),
+                                        "username": "bob"})
+    for page in (client.get("/auth/register/password").data, alice.get("/auth/password").data):
+        field = re.search(rb'<input[^>]*name="again"[^>]*>', page).group(0)
+        assert b'type="password"' in field and b'autocomplete="new-password"' in field
 
 
 def private_key(app, username, password=PASSWORD, level=0):

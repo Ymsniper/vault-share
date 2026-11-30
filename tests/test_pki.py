@@ -78,7 +78,8 @@ def test_registration_needs_the_ca(tmp_path, ca_dir):
         code = create_invite()
     client = app.test_client()
     client.post("/auth/register", data={"code": code, "username": "alice"})
-    r = client.post("/auth/register/password", data={"password": "contract-2026"})
+    r = client.post("/auth/register/password",
+                    data={"password": "contract-2026", "again": "contract-2026"})
     assert b"the certificate authority is not set up" in r.data
     with app.app_context():
         assert get_db().execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0

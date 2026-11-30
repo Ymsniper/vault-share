@@ -10,7 +10,7 @@ NEW = "orchard-window-copper-58"
 
 
 def change(client, current, new):
-    data = {"password": current, "new_password": new}
+    data = {"password": current, "new_password": new, "again": new}
     return client.post("/auth/password", data=data, follow_redirects=True)
 
 
@@ -70,6 +70,14 @@ def test_the_new_password_is_checked(app, alice):
     assert b"Wrong password." in change(alice, "a guess", NEW).data
     assert b"too easy to guess" in change(alice, PASSWORD, "Password1234").data
     assert b"must be different" in change(alice, PASSWORD, PASSWORD).data
+    _, r = log_in(app, alice, PASSWORD)
+    assert r.headers["Location"] == "/"
+
+
+def test_the_new_password_is_typed_twice(app, alice):
+    data = {"password": PASSWORD, "new_password": NEW, "again": NEW + "!"}
+    r = alice.post("/auth/password", data=data, follow_redirects=True)
+    assert b"The two passwords do not match." in r.data
     _, r = log_in(app, alice, PASSWORD)
     assert r.headers["Location"] == "/"
 

@@ -20,7 +20,8 @@ def pick_name(client, name="alice", code=None):
 
 
 def pick_password(client, password=PASSWORD, **data):
-    return client.post("/auth/register/password", data={"password": password, **data})
+    data = {"password": password, "again": password, **data}
+    return client.post("/auth/register/password", data=data)
 
 
 def pending_handle(client):
@@ -131,6 +132,17 @@ def test_register_validates_password(client):
     assert b"must not contain the username" in pick_password(client, "alice-contract-2026").data
     assert b"too easy to guess" in pick_password(client, "Password1234").data
     assert b"too easy to guess" in pick_password(client, "qwertyuiop12").data
+    assert pick_password(client, "amber-lantern-quarry-58").headers["Location"] == "/auth/login"
+
+
+def test_the_new_password_is_typed_twice(app, client):
+    pick_name(client)
+    r = pick_password(client, "amber-lantern-quarry-58", again="amber-lantern-quarry-59")
+    assert b"The two passwords do not match." in r.data
+    # a password refused for itself says so first
+    assert b"12 to 128 characters" in pick_password(client, "short-pass", again="other").data
+    with app.app_context():
+        assert get_db().execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0
     assert pick_password(client, "amber-lantern-quarry-58").headers["Location"] == "/auth/login"
 
 

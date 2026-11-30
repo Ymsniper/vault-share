@@ -27,7 +27,7 @@ def step_one(client, code, name="alice"):
 
 
 def step_two(client, password=PASSWORD):
-    return client.post("/auth/register/password", data={"password": password})
+    return client.post("/auth/register/password", data={"password": password, "again": password})
 
 
 def users(app):

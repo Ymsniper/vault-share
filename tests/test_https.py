@@ -72,7 +72,7 @@ def register_and_log_in(conn, code, password="contract-2026"):
         return response, body
 
     send("POST", "/auth/register", {"code": code, "username": "alice"})
-    send("POST", "/auth/register/password", {"password": password})
+    send("POST", "/auth/register/password", {"password": password, "again": password})
     # the login page fills in the new username
     _, page = send("GET", "/auth/login")
     handle = re.search(rb'autocomplete="username" value="([^"]+)"', page).group(1).decode()

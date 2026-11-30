@@ -393,6 +393,19 @@ def test_setting_a_duress_password_answers_the_same_at_levels_0_and_1(app, alice
     assert download(deeper, notes).data == b"Notes from the meeting.\n"
 
 
+def test_a_mistyped_second_box_answers_the_same_at_every_level(app, alice, monkeypatch):
+    forced = at_level_one(app, alice)
+    argon2, _ = counted(monkeypatch)
+    pages = []
+    for client in (alice, forced):
+        data = {"password": getattr(client, "password", PASSWORD), "duress_password": DEEPER,
+                "again": DEEPER + "!", "mode": "cover"}
+        pages.append(normalized(client.post("/auth/duress", data=data).data, alice.handle))
+    assert "The two duress passwords do not match." in pages[0]
+    # refused before any password is checked, the same way at both levels
+    assert pages[0] == pages[1] and argon2 == []
+
+
 DELAY = 48 * 3600
 # a duress password saved where one is in use
 NEW = "willow-copper-signal-63"
@@ -561,7 +574,7 @@ def test_the_review_offers_to_keep_or_replace_the_duress_password(app, alice):
     assert "Whoever holds it can log in with it again" in page
     form = re.search(r'<form method="post" action="/auth/duress".*?</form>', page, re.S)
     assert form is not None
-    for name in ("csrf_token", "duress_password", "mode", "password"):
+    for name in ("csrf_token", "duress_password", "again", "mode", "password"):
         assert f'name="{name}"' in form.group(0)
     r = set_duress(real, duress=NEW)
     assert b"Duress password saved." in r.data
@@ -1571,7 +1584,7 @@ def test_login_rows_are_the_same_with_two_factor_at_every_level(app, alice, monk
 
 
 def change_password(client, new, password=PASSWORD):
-    data = {"password": password, "new_password": new}
+    data = {"password": password, "new_password": new, "again": new}
     return client.post("/auth/password", data=data, follow_redirects=True)
 
 

@@ -35,7 +35,8 @@ def test_form_with_the_page_token_works(csrf_app, client):
     assert r.headers["Location"] == "/auth/register/password"
     token = token_from(client.get("/auth/register/password").data)
     r = client.post(
-        "/auth/register/password", data={"password": "contract-2026", "csrf_token": token}
+        "/auth/register/password",
+        data={"password": "contract-2026", "again": "contract-2026", "csrf_token": token},
     )
     assert r.headers["Location"] == "/auth/login"
 
@@ -58,9 +59,11 @@ def test_the_duress_forms_need_their_token(app, alice, bob, csrf_app):
               "password": "contract-2026"},
         content_type="multipart/form-data",
     ).headers["Location"]
-    duress = {"password": "contract-2026", "duress_password": DURESS, "mode": "cover"}
+    duress = {"password": "contract-2026", "duress_password": DURESS, "again": DURESS,
+              "mode": "cover"}
     cover = {"password": "contract-2026", "direction": "down", "file": file_id(url)}
-    change = {"password": "contract-2026", "new_password": "orchard-window-copper-58"}
+    change = {"password": "contract-2026", "new_password": "orchard-window-copper-58",
+              "again": "orchard-window-copper-58"}
     for path, data, done in (
         ("/auth/duress", duress, b"Duress password saved."),
         ("/auth/duress/cover", cover, b"Moved 1 file."),
